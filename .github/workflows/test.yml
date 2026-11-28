@@ -20,8 +20,8 @@ jobs:
       fail-fast: false
       matrix:
         go_version:
-          - "1.27.3" # renovate: go-matrix=0
-          - "1.26.10" # renovate: go-matrix=1
+          - "1.27.4" # renovate: go-matrix=0
+          - "1.26.11" # renovate: go-matrix=1
         example:
           - c
           - cpp
@@ -30,7 +30,7 @@ jobs:
           - jq
         include:
           - target: artifact-all
-          - go_version: "1.27.3" # renovate: go-matrix=0
+          - go_version: "1.27.4" # renovate: go-matrix=0
             example: all
             target: image
     steps:

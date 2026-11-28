@@ -2,7 +2,7 @@
 
 ARG UBUNTU_VERSION="24.04"
 # renovate: go-matrix=0
-ARG GO_VERSION="1.27.3"
+ARG GO_VERSION="1.27.4"
 
 FROM ubuntu:${UBUNTU_VERSION} AS base
 RUN export DEBIAN_FRONTEND="noninteractive" \
