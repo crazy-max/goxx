@@ -39,11 +39,13 @@ jobs:
             1.26.8
             1.26.9
             1.26.10
+            1.26.11
             # renovate: go-matrix=0-list
             1.27.0
             1.27.1
             1.27.2
             1.27.3
+            1.27.4
         with:
           script: |
             const goVersions = core.getMultilineInput('go-versions').filter((line) => !line.startsWith('#'));
