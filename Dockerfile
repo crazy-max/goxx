@@ -5,7 +5,10 @@ ARG UBUNTU_VERSION="24.04"
 ARG GO_VERSION="1.27.3"
 
 FROM ubuntu:${UBUNTU_VERSION} AS base
-RUN export DEBIAN_FRONTEND="noninteractive" \
+ARG UBUNTU_MIRROR="http://mirrors.edge.kernel.org/ubuntu"
+RUN sources=/etc/apt/sources.list.d/ubuntu.sources \
+  && { [ -f "$sources" ] || sources=/etc/apt/sources.list; } \
+  && sed -i -E "s@http://(archive|security)\.ubuntu\.com/ubuntu@${UBUNTU_MIRROR}@g" "$sources" \
   && apt-get update \
   && apt-get install --no-install-recommends -y \
     bash \
