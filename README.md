@@ -54,32 +54,10 @@ Image: crazymax/goxx:latest
 
 ## Supported platforms
 
-| Platform             | `CC`                           | `CXX`                          |
-|----------------------|--------------------------------|--------------------------------|
-| `darwin/amd64`¹      | `o64-clang`                    | `o64-clang++`                  |
-| `darwin/arm64`¹      | `o64-clang`                    | `o64-clang++`                  |
-| `linux/386`          | `i686-linux-gnu-gcc`           | `i686-linux-gnu-g++`           |
-| `linux/amd64`        | `x86_64-linux-gnu-gcc`         | `x86_64-linux-gnu-g++`         |
-| `linux/arm64`        | `aarch64-linux-gnu-gcc`        | `aarch64-linux-gnu-g++`        |
-| `linux/arm/v5`       | `arm-linux-gnueabi-gcc`        | `arm-linux-gnueabi-g++`        |
-| `linux/arm/v6`       | `arm-linux-gnueabi-gcc`        | `arm-linux-gnueabi-g++`        |
-| `linux/arm/v7`       | `arm-linux-gnueabihf-gcc`      | `arm-linux-gnueabihf-g++`      |
-| `linux/mips`²        | `mips-linux-gnu-gcc`           | `mips-linux-gnu-g++`           |
-| `linux/mipsle`²      | `mipsel-linux-gnu-gcc`         | `mipsel-linux-gnu-g++`         |
-| `linux/mips64`²      | `mips64-linux-gnuabi64-gcc`    | `mips64-linux-gnuabi64-g++`    |
-| `linux/mips64le`²    | `mips64el-linux-gnuabi64-gcc`  | `mips64el-linux-gnuabi64-g++`  |
-| `linux/ppc64le`      | `powerpc64le-linux-gnu-gcc`    | `powerpc64le-linux-gnu-g++`    |
-| `linux/riscv64`      | `riscv64-linux-gnu-gcc`        | `riscv64-linux-gnu-g++`        |
-| `linux/s390x`        | `s390x-linux-gnu-gcc`          | `s390x-linux-gnu-g++`          |
-| `windows/386`        | `i686-w64-mingw32-gcc`         | `i686-w64-mingw32-g++`         |
-| `windows/amd64`      | `x86_64-w64-mingw32-gcc`       | `x86_64-w64-mingw32-g++`       |
-
-> [!NOTE]
-> ¹ `darwin*` platform requires the [MacOSX cross toolchain](#macosx-cross-toolchain)
-> if using CGO.
-
-> [!NOTE]
-> ² compilers for `mips*` archs are not available with `linux/arm64` image.
+The examples target Linux, Windows, and Darwin. With CGO enabled, `goxx-go`
+selects the cross-compiler for the target. Darwin builds also require the
+[macOS SDK](#macosx-cross-toolchain). Run `goxx-go env GOOS GOARCH CC CXX` in
+the build stage to inspect the selected toolchain.
 
 ## Usage
 
@@ -91,7 +69,7 @@ many powerful build features. All builds executed via buildx run with
 ```dockerfile
 # syntax=docker/dockerfile:1
 
-FROM --platform=$BUILDPLATFORM crazymax/goxx:1.17 AS base
+FROM --platform=$BUILDPLATFORM crazymax/goxx:latest AS base
 ENV GO111MODULE=auto
 ENV CGO_ENABLED=1
 WORKDIR /go/src/hello
@@ -100,7 +78,7 @@ FROM base AS build
 ARG TARGETPLATFORM
 RUN --mount=type=cache,sharing=private,target=/var/cache/apt \
   --mount=type=cache,sharing=private,target=/var/lib/apt/lists \
-  goxx-apt-get install -y binutils gcc g++ pkg-config
+  goxx-apt-get install -y binutils gcc g++
 RUN --mount=type=bind,source=. \
   --mount=type=cache,target=/root/.cache \
   --mount=type=cache,target=/go/pkg/mod \
@@ -215,15 +193,15 @@ RUN --mount=type=bind,source=. \
 
 ### Wrappers
 
-Wrappers are a significant part of this repo to dynamically handle the build
-process with a `go` wrapper named [`goxx-go`](rootfs/usr/local/bin/goxx-go) which
-will automatically sets values for `GOOS`, `GOARCH`, `GOARM`, `GOMIPS`, etc. but
-also `AR`, `CC`, `CXX` if building with CGO based on defined [ARGs in the global scope](https://docs.docker.com/engine/reference/builder/#automatic-platform-args-in-the-global-scope)
-like `TARGETPLATFORM`.
+The image includes [xx](https://github.com/tonistiigi/xx). Use `goxx-go` to
+build for `TARGETPLATFORM`, `goxx-info` to inspect the target, and
+`goxx-apt-get` to install its build dependencies.
 
-It also manages debian packages for cross-compiling for non-native architectures with
-[`goxx-apt-get`](rootfs/usr/local/bin/goxx-apt-get) and [`goxx-macports`](rootfs/usr/local/bin/goxx-macports)
-to install MacPorts packages.
+Use `goxx-info os` and `goxx-info arch` to read the target OS and
+architecture. Use `goxx-go env CC` to get the C compiler selected for the Go
+build.
+
+Use `goxx-macports` to install Darwin dependencies with osxcross.
 
 ### CGO
 
@@ -234,24 +212,9 @@ you need to use CGO or not.
 
 ### Install cross-compilers for all platforms
 
-In some case you may want to install cross-compilers for all supported platforms
-into a fat image:
-
-```dockerfile
-# syntax=docker/dockerfile:1-labs
-
-ARG PLATFORMS="linux/386 linux/amd64 linux/arm64 linux/arm/v5 linux/arm/v6 linux/arm/v7 linux/mips linux/mipsle linux/mips64 linux/mips64le linux/ppc64le linux/riscv64 linux/s390x windows/386 windows/amd64"
-
-FROM --platform=$BUILDPLATFORM crazymax/goxx:1.17 AS base
-ARG PLATFORMS
-RUN <<EOT
-export GOXX_SKIP_APT_PORTS=1
-goxx-apt-get update
-for p in $PLATFORMS; do
-  TARGETPLATFORM=$p goxx-apt-get install -y binutils gcc g++ pkg-config
-done
-EOT
-```
+The [all-compilers example](examples/all/Dockerfile) installs cross-compilers
+for multiple targets in one image. Set its `PLATFORMS` build argument to
+choose the targets you need.
 
 > [!CAUTION]
 > This is not recommended for production use.

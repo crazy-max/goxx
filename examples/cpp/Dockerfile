@@ -12,7 +12,7 @@ FROM base AS build
 ARG TARGETPLATFORM
 RUN --mount=type=cache,sharing=private,target=/var/cache/apt \
   --mount=type=cache,sharing=private,target=/var/lib/apt/lists \
-  goxx-apt-get install -y binutils gcc g++ pkg-config
+  goxx-apt-get install -y binutils gcc g++
 RUN --mount=type=bind,source=. \
   --mount=from=osxcross,target=/osxcross,src=/osxcross,rw \
   --mount=type=cache,target=/root/.cache \

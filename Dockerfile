@@ -3,6 +3,10 @@
 ARG UBUNTU_VERSION="24.04"
 # renovate: go-matrix=0
 ARG GO_VERSION="1.27.3"
+# renovate: datasource=docker depName=tonistiigi/xx
+ARG XX_VERSION="1.10.0"
+
+FROM tonistiigi/xx:${XX_VERSION} AS xx
 
 FROM ubuntu:${UBUNTU_VERSION} AS base
 RUN export DEBIAN_FRONTEND="noninteractive" \
@@ -19,6 +23,7 @@ RUN export DEBIAN_FRONTEND="noninteractive" \
     git \
     libc6-dev \
     libssl-dev \
+    lld \
     llvm \
     make \
     pkg-config \
@@ -51,6 +56,7 @@ RUN <<EOT
 EOT
 
 FROM base
+COPY --from=xx / /
 COPY --from=golang /usr/local/go /usr/local/go
 
 ENV GOROOT="/usr/local/go"
@@ -60,5 +66,14 @@ ENV GO_VERSION=${GO_VERSION}
 
 ENV PATH="$GOPATH/bin:/usr/local/go/bin:/osxcross/bin:$PATH"
 ENV LD_LIBRARY_PATH="/osxcross/lib"
+# Some xx tools dispatch on their invocation name (for example, xx-apt-get).
+RUN <<EOT
+  set -eu
+  cd /usr/bin
+  for tool in xx-*; do
+    printf '#!/bin/sh\nexec /usr/bin/%s "$@"\n' "$tool" > "go$tool"
+    chmod +x "go$tool"
+  done
+EOT
 COPY rootfs /
-RUN mkdir -p "$GOPATH/src" "$GOPATH/bin" && chmod -R 777 "$GOPATH"
+RUN ln -s /osxcross/SDK /xx-sdk && mkdir -p "$GOPATH/src" "$GOPATH/bin" && chmod -R 777 "$GOPATH"

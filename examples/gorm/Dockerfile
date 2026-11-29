@@ -17,14 +17,14 @@ FROM vendored AS build
 ARG TARGETPLATFORM
 RUN --mount=type=cache,sharing=private,target=/var/cache/apt \
   --mount=type=cache,sharing=private,target=/var/lib/apt/lists \
-  goxx-apt-get install -y binutils gcc g++ pkg-config
+  goxx-apt-get install -y binutils gcc g++
 RUN --mount=type=bind,source=.,rw \
   --mount=from=osxcross,target=/osxcross,src=/osxcross,rw \
   --mount=type=cache,target=/root/.cache \
   --mount=type=cache,target=/go/pkg/mod <<EOT
 BUILDMODE=
-if [ "$(. goxx-env && echo $GOOS)" != "windows" ]; then
-  case "$(. goxx-env && echo $GOARCH)" in
+if [ "$(goxx-info os)" != "windows" ]; then
+  case "$(goxx-info arch)" in
     mips*|ppc64)
       # pie build mode is not supported on mips architectures
       ;;
@@ -34,7 +34,7 @@ if [ "$(. goxx-env && echo $GOOS)" != "windows" ]; then
   esac
 fi
 LDFLAGS="-s -w"
-if [ "$(. goxx-env && echo $GOOS)" = "linux" ]; then
+if [ "$(goxx-info os)" = "linux" ]; then
   LDFLAGS="$LDFLAGS -extldflags -static"
 fi
 goxx-go env

@@ -7,9 +7,18 @@ FROM --platform=$BUILDPLATFORM crazymax/goxx:latest AS goxx
 FROM goxx AS base
 ARG PLATFORMS
 RUN <<EOT
-export GOXX_SKIP_APT_PORTS=1
+set -e
 goxx-apt-get update
 for p in $PLATFORMS; do
-  TARGETPLATFORM=$p goxx-apt-get install -y binutils gcc g++ pkg-config
+  case "$p" in
+    linux/mips*)
+      # goxx-apt-get skips MIPS. Ubuntu ships cross-compilers on amd64.
+      if [ "$(dpkg --print-architecture)" = amd64 ]; then
+        triple=$(TARGETPLATFORM=$p goxx-info triple)
+        apt-get install -y "g++-$triple"
+      fi
+      ;;
+    *) TARGETPLATFORM=$p goxx-apt-get install -y binutils gcc g++ ;;
+  esac
 done
 EOT
