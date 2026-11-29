@@ -1,7 +1,10 @@
 # syntax=docker/dockerfile:1
 
+# renovate: datasource=docker depName=crazymax/osxcross versioning=docker
+ARG OSXCROSS_VERSION="26.1"
+
 FROM --platform=$BUILDPLATFORM crazymax/goxx:latest AS goxx
-FROM --platform=$BUILDPLATFORM crazymax/osxcross:26.1 AS osxcross
+FROM --platform=$BUILDPLATFORM crazymax/osxcross:${OSXCROSS_VERSION} AS osxcross
 
 FROM goxx AS base
 COPY --from=osxcross /osxcross /osxcross
