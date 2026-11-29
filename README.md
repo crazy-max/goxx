@@ -7,9 +7,27 @@
 [![Become a sponsor](https://img.shields.io/badge/sponsor-crazy--max-181717.svg?logo=github&style=flat-square)](https://github.com/sponsors/crazy-max)
 [![Donate Paypal](https://img.shields.io/badge/donate-paypal-00457c.svg?logo=paypal&style=flat-square)](https://www.paypal.me/crazyws)
 
+> [!IMPORTANT]
+> **Project archived**
+>
+> Switch to [`tonistiigi/xx`](https://github.com/tonistiigi/xx) for Go and CGO
+> cross-compilation.
+>
+> To migrate your Dockerfile, use a Go base image,
+> [copy the `xx` helpers](https://github.com/tonistiigi/xx#installation) into
+> your build stage, and replace `goxx-go build` with `xx-go build`. See the
+> [Go and CGO examples](https://github.com/tonistiigi/xx#go--cgo) for toolchain
+> and target package setup.
+
+## About
+
+This repo contains a Dockerfile for building an image which can be used as a
+base for building your Go project using CGO. All the necessary Go tool-chains,
+C/C++ cross-compilers and platform headers/libraries can be installed with the
+specially crafted [wrappers](#wrappers). This project is heavily inspired by
+[`xx` project](https://github.com/tonistiigi/xx/).
 ___
 
-* [About](#about)
 * [Projects using goxx](#projects-using-goxx)
 * [Docker image](#docker-image)
 * [Supported platforms](#supported-platforms)
@@ -20,16 +38,7 @@ ___
   * [Wrappers](#wrappers)
   * [CGO](#cgo)
   * [Install cross-compilers for all platforms](#install-cross-compilers-for-all-platforms)
-* [Contributing](#contributing)
 * [License](#license)
-
-## About
-
-This repo contains a Dockerfile for building an image which can be used as a
-base for building your Go project using CGO. All the necessary Go tool-chains,
-C/C++ cross-compilers and platform headers/libraries can be installed with the
-specially crafted [wrappers](#wrappers). This project is heavily inspired by
-[`xx` project](https://github.com/tonistiigi/xx/).
 
 ## Projects using goxx
 
@@ -255,16 +264,6 @@ EOT
 
 > [!CAUTION]
 > This is not recommended for production use.
-
-## Contributing
-
-Want to contribute? Awesome! The most basic way to show your support is to star
-the project, or to raise issues. You can also support this project by
-[**becoming a sponsor on GitHub**](https://github.com/sponsors/crazy-max) or by
-making a [Paypal donation](https://www.paypal.me/crazyws) to ensure this journey
-continues indefinitely!
-
-Thanks again for your support, it is much appreciated! :pray:
 
 ## License
 
