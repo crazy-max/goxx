@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-ARG UBUNTU_VERSION="24.04"
+ARG UBUNTU_VERSION="26.04"
 # renovate: go-matrix=0
 ARG GO_VERSION="1.27.3"
 
